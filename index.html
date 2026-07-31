@@ -1,0 +1,1252 @@
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Public+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --ink: #16202b;
+    --ink-soft: #63737f;
+    --paper: #e5eaee;
+    --card: #ffffff;
+    --line: #a81f63;
+    --line-soft: #f0d6e2;
+    --signal: #f0a500;
+    --rule: #c6ced5;
+    --stop-size: 48px;
+  }
+
+  * { box-sizing: border-box; }
+
+  .wl {
+    font-family: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 32px 24px 40px;
+    min-height: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wl-inner { max-width: 800px; margin: 0 auto; }
+
+  /* ---------- header ---------- */
+  .wl-eyebrow {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 15px; font-weight: 600; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--line);
+    margin: 0 0 6px; display: flex; align-items: center; gap: 10px;
+  }
+  .wl-eyebrow::after { content: ""; flex: 1; height: 2px; background: var(--line-soft); }
+  .wl-sync {
+    font-family: "Barlow Condensed", sans-serif; font-size: 11px; font-weight: 700;
+    letter-spacing: .12em; text-transform: uppercase; padding: 2px 9px; border-radius: 999px;
+    background: #d4dbe1; color: var(--ink-soft); white-space: nowrap;
+  }
+  .wl-sync.is-ok { background: #1c7c54; color: #fff; }
+  .wl-sync.is-warn { background: var(--signal); color: var(--ink); }
+  .wl h1 {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: clamp(38px, 7vw, 58px); font-weight: 700;
+    line-height: .95; letter-spacing: -.01em; text-transform: uppercase; margin: 0 0 4px;
+  }
+  .wl-sub { font-size: 14px; color: var(--ink-soft); margin: 0 0 22px; }
+
+  /* ---------- team bar ---------- */
+  .wl-team {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 12px 0 16px; margin-bottom: 20px; border-bottom: 2px solid var(--rule);
+  }
+  .wl-team-label {
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 14px; font-weight: 600; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+  .wl-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .wl-chip {
+    display: flex; align-items: center; gap: 7px;
+    background: #fff; border: 2px solid var(--rule); border-radius: 999px;
+    padding: 3px 11px 3px 3px; cursor: pointer; font: inherit; font-size: 13.5px;
+    color: var(--ink); transition: border-color .15s ease, background .15s ease, transform .15s ease;
+  }
+  .wl-chip:hover { border-color: var(--ink-soft); transform: translateY(-1px); }
+  .wl-chip.is-filtering { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .wl-chip:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .wl-chip-count { font-size: 12px; color: var(--ink-soft); }
+  .wl-chip.is-filtering .wl-chip-count { color: #cbd3da; }
+  .wl-chip-drop {
+    background: none; border: 0; color: #b3bcc4; font-size: 17px; line-height: 1;
+    cursor: pointer; padding: 0 2px; border-radius: 3px;
+  }
+  .wl-chip-drop:hover { color: var(--line); }
+
+  .wl-avatar {
+    flex: none; width: 26px; height: 26px; border-radius: 50%;
+    display: grid; place-items: center; color: #fff;
+    font-family: "Barlow Condensed", sans-serif; font-weight: 700;
+    font-size: 13px; letter-spacing: .04em;
+  }
+  .wl-avatar.sm { width: 24px; height: 24px; font-size: 12px; }
+
+  .wl-add-member {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 2px dashed var(--rule); background: none; color: var(--ink-soft);
+    font-size: 17px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0;
+    transition: transform .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .wl-add-member:hover { border-color: var(--line); color: var(--line); transform: rotate(90deg); }
+  .wl-add-member:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .wl-name-input {
+    font: inherit; font-size: 14px; padding: 6px 10px; width: 150px;
+    border: 2px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink);
+  }
+  .wl-name-input:focus { outline: none; }
+  .wl-name-input[hidden], .wl-ghost[hidden], .wl-filter-note[hidden] { display: none; }
+
+  .wl-filter-note {
+    width: 100%; font-size: 13px; color: var(--ink-soft); margin: 0;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  /* ---------- the line ---------- */
+  .wl-line {
+    position: relative; display: flex; justify-content: space-between;
+    align-items: flex-start; margin: 0 0 30px; padding: 0 4px;
+  }
+  .wl-track {
+    position: absolute; top: calc(var(--stop-size) / 2 - 2px); left: 28px; right: 28px;
+    height: 4px; background: var(--rule); border-radius: 2px;
+  }
+  .wl-track-fill {
+    height: 100%; width: var(--fill, 0%); background: var(--line);
+    border-radius: 2px; transition: width .5s cubic-bezier(.2,.7,.3,1);
+  }
+  .wl-stop {
+    position: relative; z-index: 1; flex: 1; background: none; border: 0; padding: 0;
+    cursor: pointer; font: inherit; color: inherit;
+    display: flex; flex-direction: column; align-items: center; gap: 9px;
+  }
+  .wl-stop:focus-visible { outline: none; }
+  .wl-stop:focus-visible .wl-dot-wrap { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink); border-radius: 50%; }
+
+  .wl-dot-wrap {
+    position: relative; width: var(--stop-size); height: var(--stop-size);
+    display: grid; place-items: center;
+    transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+  }
+  .wl-ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .wl-ring circle { fill: none; stroke-width: 3.5; }
+  .wl-ring .bg { stroke: var(--rule); }
+  .wl-ring .fg {
+    stroke: var(--line); stroke-linecap: round;
+    stroke-dasharray: 138.2; stroke-dashoffset: 138.2;
+    transition: stroke-dashoffset .55s cubic-bezier(.2,.7,.3,1), stroke .25s ease;
+  }
+  .wl-dot {
+    width: calc(var(--stop-size) - 10px); height: calc(var(--stop-size) - 10px);
+    border-radius: 50%; background: var(--card);
+    display: grid; place-items: center;
+    font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 17px;
+    line-height: 1; color: var(--ink-soft);
+    transition: background .25s ease, color .25s ease;
+  }
+  .wl-stop:hover .wl-dot-wrap { transform: translateY(-4px); }
+  .wl-stop.is-passed .wl-dot { color: var(--line); }
+  .wl-stop.is-clear .wl-dot { background: var(--line); color: #fff; }
+  .wl-stop.is-selected .wl-dot-wrap { transform: scale(1.15); }
+  .wl-stop.is-selected:hover .wl-dot-wrap { transform: scale(1.15) translateY(-3px); }
+  .wl-stop.is-selected .wl-dot { color: var(--ink); }
+  .wl-stop.is-selected.is-clear .wl-dot { background: var(--ink); color: #fff; }
+  .wl-stop.is-selected .wl-ring .fg { stroke: var(--ink); }
+
+  .wl-halo {
+    position: absolute; inset: -5px; border-radius: 50%;
+    border: 2px solid var(--signal); opacity: 0; pointer-events: none;
+  }
+  .wl-stop.is-today .wl-halo { animation: haloPulse 2.8s ease-out infinite; }
+  @keyframes haloPulse {
+    0% { transform: scale(.86); opacity: .85; }
+    70% { transform: scale(1.18); opacity: 0; }
+    100% { opacity: 0; }
+  }
+
+  .wl-stop.is-weekend .wl-ring .bg { stroke-dasharray: 4 5.2; }
+  .wl-stop.is-weekend .wl-stop-name { color: #96a3ad; }
+  .wl-stop.is-weekend.is-selected .wl-stop-name { color: var(--ink); }
+
+  .wl-stop.is-drop .wl-dot-wrap { transform: scale(1.28); }
+  .wl-stop.is-drop .wl-dot { background: var(--signal); color: var(--ink); }
+  .wl-stop.is-drop .wl-ring .fg { stroke: var(--signal); }
+  .wl-stop.is-landed .wl-dot-wrap { animation: land .5s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes land { 0% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+  .wl-stop-name {
+    font-family: "Barlow Condensed", sans-serif; font-size: 16px; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft);
+    transition: color .2s ease;
+  }
+  .wl-stop.is-selected .wl-stop-name { color: var(--ink); }
+  .wl-today-tag {
+    font-family: "Barlow Condensed", sans-serif; font-size: 11px; font-weight: 700;
+    letter-spacing: .14em; text-transform: uppercase;
+    background: var(--signal); color: var(--ink); padding: 2px 6px; border-radius: 2px;
+  }
+  .wl-tag-slot { height: 18px; display: grid; place-items: center; }
+
+  /* ---------- platform panel ---------- */
+  .wl-panel {
+    background: var(--card); border: 2px solid var(--ink); border-radius: 4px;
+    box-shadow: 7px 7px 0 var(--line-soft); padding: 22px 22px 8px;
+  }
+  .wl-panel-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+    flex-wrap: wrap; padding-bottom: 14px;
+  }
+  .wl-panel-head h2 {
+    font-family: "Barlow Condensed", sans-serif; font-size: 32px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .02em; margin: 0; line-height: 1;
+  }
+  .wl-count {
+    font-family: "Barlow Condensed", sans-serif; font-size: 15px; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); margin: 0;
+  }
+  .wl-bar { height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; }
+  .wl-bar span {
+    display: block; height: 100%; width: 0; background: var(--line);
+    transition: width .5s cubic-bezier(.2,.7,.3,1), background .3s ease;
+  }
+  .wl-bar.is-full span { background: var(--signal); }
+
+  .wl-add { display: flex; gap: 8px; padding: 18px 0 4px; }
+  .wl-add input {
+    flex: 1; font: inherit; font-size: 15px; padding: 11px 13px;
+    border: 2px solid var(--rule); border-radius: 3px; background: #fff; color: var(--ink);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .wl-add input::placeholder { color: #9aa6b0; }
+  .wl-add input:focus { outline: none; border-color: var(--line); box-shadow: 0 0 0 3px var(--line-soft); }
+  .wl-add button {
+    font-family: "Barlow Condensed", sans-serif; font-size: 17px; font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase; padding: 0 20px;
+    border: 2px solid var(--ink); border-radius: 3px; background: var(--ink); color: #fff;
+    cursor: pointer; transition: background .15s ease, transform .1s ease;
+  }
+  .wl-add button:hover { background: var(--line); border-color: var(--line); }
+  .wl-add button:active { transform: scale(.96); }
+  .wl-add button:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+
+  .wl-tasks { list-style: none; margin: 8px 0 0; padding: 0; }
+  .wl-tasks.is-switching { animation: dayIn .28s ease-out; }
+  @keyframes dayIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+
+  .wl-task {
+    position: relative; display: flex; align-items: flex-start; gap: 10px;
+    padding: 13px 2px; border-top: 1px solid var(--rule);
+    background: var(--card); border-radius: 3px;
+    transition: opacity .18s ease, box-shadow .18s ease;
+  }
+  .wl-task:first-child { border-top: 0; }
+  .wl-task.is-new { animation: taskIn .34s cubic-bezier(.2,.9,.3,1); }
+  @keyframes taskIn {
+    from { opacity: 0; transform: translateX(-14px); }
+    to { opacity: 1; transform: none; }
+  }
+  .wl-task.is-leaving { animation: taskOut .22s ease-in forwards; }
+  @keyframes taskOut { to { opacity: 0; transform: translateX(18px); } }
+  .wl-task.is-dragging { opacity: .28; }
+
+  .wl-grip {
+    flex: none; margin-top: 2px; width: 16px; height: 20px; padding: 0;
+    background: none; border: 0; cursor: grab; color: #c3cbd2;
+    opacity: 0; transition: opacity .15s ease, color .15s ease;
+    touch-action: none;
+  }
+  .wl-task:hover .wl-grip, .wl-grip:focus-visible { opacity: 1; }
+  .wl-grip:hover { color: var(--line); }
+  .wl-grip:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .wl-grip svg { width: 100%; height: 100%; }
+  @media (hover: none) { .wl-grip { opacity: 1; } }
+
+  .wl-check {
+    flex: none; margin-top: 1px; width: 21px; height: 21px;
+    border: 2px solid var(--ink-soft); border-radius: 50%; background: none;
+    cursor: pointer; display: grid; place-items: center; padding: 0;
+    transition: background .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  .wl-check:hover { border-color: var(--line); transform: scale(1.12); }
+  .wl-check svg { width: 11px; height: 11px; opacity: 0; transform: scale(.6); transition: opacity .18s ease, transform .18s cubic-bezier(.34,1.56,.64,1); }
+  .wl-task.done .wl-check { background: var(--line); border-color: var(--line); }
+  .wl-task.done .wl-check svg { opacity: 1; transform: none; }
+  .wl-check:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .wl-text { flex: 1; font-size: 15.5px; line-height: 1.45; cursor: text; word-break: break-word; transition: color .2s ease; }
+  .wl-task.done .wl-text { color: var(--ink-soft); text-decoration: line-through; }
+  .wl-edit {
+    flex: 1; font: inherit; font-size: 15.5px; padding: 4px 8px;
+    border: 2px solid var(--line); border-radius: 3px;
+  }
+  .wl-edit:focus { outline: none; }
+
+  .wl-assign { flex: none; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 50%; line-height: 0; transition: transform .15s ease; }
+  .wl-assign:hover { transform: scale(1.12); }
+  .wl-assign:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .wl-assign-empty {
+    width: 24px; height: 24px; border-radius: 50%; border: 2px dashed var(--rule);
+    display: grid; place-items: center; color: #aeb8c0; transition: border-color .15s ease, color .15s ease;
+  }
+  .wl-assign:hover .wl-assign-empty { border-color: var(--line); color: var(--line); }
+  .wl-assign-empty svg { width: 12px; height: 12px; }
+
+  .wl-remove {
+    flex: none; background: none; border: 0; color: #b3bcc4; font-size: 20px;
+    line-height: 1; padding: 2px 4px; cursor: pointer; border-radius: 3px;
+    transition: color .15s ease, transform .15s ease;
+  }
+  .wl-remove:hover { color: var(--line); transform: rotate(90deg); }
+  .wl-remove:focus-visible { outline: 2px solid var(--ink); }
+
+  /* ---------- drag ---------- */
+  .wl-placeholder {
+    height: 3px; margin: 6px 0; background: var(--line); border-radius: 2px;
+    list-style: none; animation: phIn .18s ease-out;
+  }
+  @keyframes phIn { from { transform: scaleX(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+  .wl-ghost-card {
+    position: fixed; z-index: 90; pointer-events: none;
+    background: #fff; border: 2px solid var(--ink); border-radius: 4px;
+    box-shadow: 5px 8px 0 var(--line-soft);
+    padding: 11px 14px; font-size: 15px; max-width: 320px;
+    transform: rotate(-2.5deg); opacity: .97;
+  }
+  .wl.is-dragging-any { cursor: grabbing; user-select: none; }
+
+  /* ---------- assignee popover ---------- */
+  .wl-pop {
+    position: absolute; z-index: 20; top: calc(100% - 6px); right: 26px; width: 232px;
+    background: #fff; border: 2px solid var(--ink); border-radius: 4px;
+    box-shadow: 5px 5px 0 var(--line-soft); padding: 8px;
+    animation: popIn .16s cubic-bezier(.2,.9,.3,1);
+    transform-origin: top right;
+  }
+  @keyframes popIn { from { opacity: 0; transform: scale(.94) translateY(-4px); } to { opacity: 1; transform: none; } }
+  .wl-pop-title {
+    font-family: "Barlow Condensed", sans-serif; font-size: 13px; font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft);
+    padding: 4px 6px 8px; margin: 0;
+  }
+  .wl-pop-item {
+    display: flex; align-items: center; gap: 9px; width: 100%;
+    background: none; border: 0; border-radius: 3px; padding: 7px 6px;
+    font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; text-align: left;
+    transition: background .12s ease;
+  }
+  .wl-pop-item:hover { background: #f0f3f6; }
+  .wl-pop-item:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .wl-pop-item.is-current { font-weight: 700; }
+  .wl-pop-item.is-current::after { content: "\2713"; margin-left: auto; color: var(--line); }
+  .wl-pop-none .wl-avatar { background: #d4dbe1; color: var(--ink-soft); }
+  .wl-pop-add { display: flex; gap: 6px; padding: 8px 4px 2px; border-top: 1px solid var(--rule); margin-top: 6px; }
+  .wl-pop-add input { flex: 1; font: inherit; font-size: 13.5px; padding: 6px 9px; border: 2px solid var(--rule); border-radius: 3px; min-width: 0; }
+  .wl-pop-add input:focus { outline: none; border-color: var(--line); }
+  .wl-pop-add button {
+    font-family: "Barlow Condensed", sans-serif; font-size: 14px; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; padding: 0 11px;
+    border: 2px solid var(--ink); background: var(--ink); color: #fff; border-radius: 3px; cursor: pointer;
+  }
+  .wl-pop-add button:hover { background: var(--line); border-color: var(--line); }
+
+  .wl-cover {
+    position: relative; display: flex; align-items: center; gap: 9px;
+    padding: 14px 0 2px; margin-top: 12px; border-top: 1px dashed var(--rule);
+  }
+  .wl-cover[hidden] { display: none; }
+  .wl-cover-label {
+    font-family: "Barlow Condensed", sans-serif; font-size: 14px; font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft);
+  }
+  .wl-cover-btn {
+    display: flex; align-items: center; gap: 8px; font: inherit; font-size: 14px;
+    background: #fff; border: 2px solid var(--rule); border-radius: 999px;
+    padding: 3px 12px 3px 3px; cursor: pointer; color: var(--ink);
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .wl-cover-btn:hover { border-color: var(--line); transform: translateY(-1px); }
+  .wl-cover-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .wl-cover-btn .wl-avatar.blank { background: #d4dbe1; color: var(--ink-soft); }
+  .wl-cover-hint { font-size: 13px; color: var(--ink-soft); margin: 0; }
+
+  .wl-grab {
+    flex: none; align-self: center;
+    font-family: "Barlow Condensed", sans-serif; font-size: 12.5px; font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase;
+    background: var(--signal); color: var(--ink); border: 0; border-radius: 999px;
+    padding: 4px 10px; cursor: pointer; transition: transform .15s ease, background .15s ease;
+  }
+  .wl-grab:hover { transform: translateY(-1px); background: #ffb922; }
+  .wl-grab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .wl-pop.is-cover { right: auto; left: 0; top: calc(100% + 2px); transform-origin: top left; }
+
+  .wl-empty { padding: 26px 2px 24px; color: var(--ink-soft); font-size: 15px; line-height: 1.5; }
+
+  .wl-foot {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 14px 0 12px; margin-top: 6px; border-top: 1px solid var(--rule); min-height: 46px;
+  }
+  .wl-ghost {
+    font-family: "Barlow Condensed", sans-serif; font-size: 14px; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase; background: none; border: 0;
+    color: var(--ink-soft); cursor: pointer; padding: 4px 2px; border-bottom: 2px solid transparent;
+  }
+  .wl-ghost:hover { color: var(--line); border-bottom-color: var(--line); }
+  .wl-ghost:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .wl-note { font-size: 13px; color: var(--ink-soft); margin: 0; transition: opacity .25s ease; }
+  .wl-note.is-flash { color: var(--line); font-weight: 500; }
+
+  @media (max-width: 800px) and (min-width: 621px) {
+    :root { --stop-size: 42px; }
+    .wl-stop-name { font-size: 14px; letter-spacing: .06em; }
+    .wl-today-tag { font-size: 10px; padding: 2px 4px; }
+    .wl-track { left: 24px; right: 24px; }
+  }
+
+  @media (max-width: 620px) {
+    .wl { padding: 24px 16px 32px; }
+    .wl-line { flex-direction: column; align-items: stretch; gap: 4px; padding: 0; }
+    .wl-track { top: 26px; bottom: 26px; left: calc(var(--stop-size) / 2 - 2px); right: auto; width: 4px; height: auto; }
+    .wl-track-fill { width: 100%; height: var(--fill, 0%); transition: height .5s ease; }
+    .wl-stop { flex-direction: row; justify-content: flex-start; gap: 14px; padding: 5px 0; }
+    .wl-tag-slot { margin-left: auto; }
+    .wl-panel { box-shadow: 5px 5px 0 var(--line-soft); padding: 18px 16px 6px; }
+    .wl-pop { right: 0; left: 0; width: auto; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wl *, .wl *::before, .wl *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<div class="wl" id="wlRoot">
+  <div class="wl-inner">
+    <p class="wl-eyebrow">Week of <span id="wlRange">&mdash;</span> <span class="wl-sync" id="wlSync">Starting up</span></p>
+    <h1>The week line</h1>
+    <p class="wl-sub">One shared board for the team. Seven stops, Monday through Sunday &mdash; pick a day, put a name against the work, and drag anything onto another stop to move it.</p>
+
+    <div class="wl-team">
+      <span class="wl-team-label">Team</span>
+      <div class="wl-chips" id="wlChips"></div>
+      <button class="wl-add-member" id="wlAddMember" type="button" aria-label="Add a teammate">+</button>
+      <input class="wl-name-input" id="wlMemberInput" type="text" maxlength="30" placeholder="Name" hidden aria-label="Teammate name">
+      <button class="wl-ghost" id="wlEditTeam" type="button" hidden>Edit</button>
+      <p class="wl-filter-note" id="wlFilterNote" hidden>
+        <span id="wlFilterText"></span>
+        <button class="wl-ghost" id="wlClearFilter" type="button">Show everyone</button>
+      </p>
+    </div>
+
+    <div class="wl-line" id="wlLine" role="tablist" aria-label="Days of the week">
+      <div class="wl-track"><div class="wl-track-fill" id="wlFill"></div></div>
+    </div>
+
+    <section class="wl-panel">
+      <div class="wl-panel-head">
+        <h2 id="wlDayTitle">Monday</h2>
+        <p class="wl-count" id="wlCount"></p>
+      </div>
+      <div class="wl-bar" id="wlBar"><span></span></div>
+
+      <div class="wl-cover" id="wlCover" hidden>
+        <span class="wl-cover-label">On cover</span>
+        <button class="wl-cover-btn" id="wlCoverBtn" type="button"></button>
+        <p class="wl-cover-hint" id="wlCoverHint"></p>
+      </div>
+
+      <div class="wl-add">
+        <input id="wlInput" type="text" maxlength="180" placeholder="Add something for this day" aria-label="New task">
+        <button id="wlAdd" type="button">Add</button>
+      </div>
+
+      <ul class="wl-tasks" id="wlTasks"></ul>
+      <div class="wl-empty" id="wlEmpty" hidden>Nothing on this day yet. Add the first thing above.</div>
+
+      <div class="wl-foot">
+        <button class="wl-ghost" id="wlClear" type="button" hidden>Clear finished</button>
+        <p class="wl-note" id="wlNote" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  /* ============================================================
+     SET THESE THREE LINES, then everything below is shared.
+     Project URL and anon key: Supabase dashboard > Settings > API
+     ============================================================ */
+  const SUPABASE_URL      = 'https://YOUR-PROJECT.supabase.co';
+  const SUPABASE_ANON_KEY = 'YOUR-ANON-KEY';
+  const BOARD_ID          = 'team';          // one board per id, e.g. 'service-desk'
+
+  const DAYS = [
+    { id: 'mon', name: 'Monday',    short: 'Mon', initial: 'M' },
+    { id: 'tue', name: 'Tuesday',   short: 'Tue', initial: 'T' },
+    { id: 'wed', name: 'Wednesday', short: 'Wed', initial: 'W' },
+    { id: 'thu', name: 'Thursday',  short: 'Thu', initial: 'T' },
+    { id: 'fri', name: 'Friday',    short: 'Fri', initial: 'F' },
+    { id: 'sat', name: 'Saturday',  short: 'Sat', initial: 'S', weekend: true },
+    { id: 'sun', name: 'Sunday',    short: 'Sun', initial: 'S', weekend: true }
+  ];
+  const KEY = 'weekline:board:v2';
+  const OLD_KEY = 'weekline:days:v1';
+  const COLORS = ['#a81f63', '#0f766e', '#3f4d9e', '#b45309', '#2f7d32', '#c2410c', '#7a3ba8'];
+  const RING = 138.2;
+
+  const el = {
+    root: document.getElementById('wlRoot'),
+    line: document.getElementById('wlLine'),
+    fill: document.getElementById('wlFill'),
+    range: document.getElementById('wlRange'),
+    chips: document.getElementById('wlChips'),
+    addMember: document.getElementById('wlAddMember'),
+    memberInput: document.getElementById('wlMemberInput'),
+    editTeam: document.getElementById('wlEditTeam'),
+    filterNote: document.getElementById('wlFilterNote'),
+    filterText: document.getElementById('wlFilterText'),
+    clearFilter: document.getElementById('wlClearFilter'),
+    title: document.getElementById('wlDayTitle'),
+    count: document.getElementById('wlCount'),
+    bar: document.getElementById('wlBar'),
+    sync: document.getElementById('wlSync'),
+    cover: document.getElementById('wlCover'),
+    coverBtn: document.getElementById('wlCoverBtn'),
+    coverHint: document.getElementById('wlCoverHint'),
+    input: document.getElementById('wlInput'),
+    add: document.getElementById('wlAdd'),
+    tasks: document.getElementById('wlTasks'),
+    empty: document.getElementById('wlEmpty'),
+    clear: document.getElementById('wlClear'),
+    note: document.getElementById('wlNote')
+  };
+
+  const todayId = DAYS[(new Date().getDay() + 6) % 7].id;   // Monday-first index
+  let selected = todayId;
+  let filterId = null;
+  let teamEditing = false;
+  let freshIds = new Set();
+
+  let board = { days: {}, team: [], cover: {}, seeded: false };
+  DAYS.forEach(d => board.days[d.id] = []);
+
+  (function setRange() {
+    const now = new Date();
+    const offset = (now.getDay() + 6) % 7;
+    const mon = new Date(now); mon.setDate(now.getDate() - offset);
+    const end = new Date(mon); end.setDate(mon.getDate() + 6);
+    const fmt = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    el.range.textContent = fmt(mon) + ' \u2013 ' + fmt(end);
+  })();
+
+  /* ---------- helpers ---------- */
+  const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const member = id => board.team.find(m => m.id === id) || null;
+  const dayOf = id => DAYS.find(d => d.id === id);
+
+  function initials(name) {
+    return name.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+  }
+  function avatar(m, small) {
+    const s = document.createElement('span');
+    s.className = 'wl-avatar' + (small ? ' sm' : '');
+    s.style.background = m.color;
+    s.textContent = initials(m.name);
+    s.setAttribute('aria-hidden', 'true');
+    return s;
+  }
+
+  let noteTimer = null;
+  function flash(msg) {
+    clearTimeout(noteTimer);
+    el.note.textContent = msg;
+    el.note.classList.add('is-flash');
+    noteTimer = setTimeout(() => { el.note.textContent = ''; el.note.classList.remove('is-flash'); }, 2600);
+  }
+
+  /* ---------- storage: one shared row, cached on the device ---------- */
+  const CLOUD = !!(window.supabase
+    && SUPABASE_URL.indexOf('YOUR-PROJECT') === -1
+    && SUPABASE_ANON_KEY.indexOf('YOUR-ANON-KEY') === -1);
+  const db = CLOUD ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  const CLIENT_ID = Math.random().toString(36).slice(2, 10);
+  let pending = null;
+
+  function setStatus(text, kind) {
+    el.sync.textContent = text;
+    el.sync.className = 'wl-sync is-' + (kind || 'idle');
+  }
+
+  function applySaved(saved) {
+    if (!saved) return false;
+    if (Array.isArray(saved.team)) board.team = saved.team;
+    if (saved.cover && typeof saved.cover === 'object') board.cover = saved.cover;
+    board.seeded = !!saved.seeded;
+    DAYS.forEach(d => {
+      board.days[d.id] = (saved.days && Array.isArray(saved.days[d.id])) ? saved.days[d.id] : [];
+    });
+    return true;
+  }
+
+  function cache() {
+    try { localStorage.setItem(KEY, JSON.stringify(board)); } catch (e) { /* storage blocked */ }
+  }
+
+  async function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) applySaved(JSON.parse(raw));
+    } catch (e) { /* nothing cached yet */ }
+
+    if (!CLOUD) { setStatus('This device only', 'warn'); return; }
+
+    setStatus('Connecting', 'idle');
+    try {
+      const { data, error } = await db.from('boards').select('data').eq('id', BOARD_ID).maybeSingle();
+      if (error) throw error;
+      if (data && data.data) applySaved(data.data);
+      setStatus('Shared', 'ok');
+      listen();
+    } catch (e) {
+      setStatus("Can't reach the board", 'warn');
+    }
+  }
+
+  let saveTimer = null;
+  function save() {
+    cache();
+    if (!CLOUD) return;
+    setStatus('Saving', 'idle');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      try {
+        const payload = {
+          days: board.days, team: board.team, cover: board.cover,
+          seeded: board.seeded, by: CLIENT_ID
+        };
+        const { error } = await db.from('boards')
+          .upsert({ id: BOARD_ID, data: payload, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        setStatus('Shared', 'ok');
+      } catch (e) {
+        setStatus('Not saved', 'warn');
+      }
+    }, 350);
+  }
+
+  function listen() {
+    db.channel('weekline-' + BOARD_ID)
+      .on('postgres_changes',
+        { event: '*', schema: 'public', table: 'boards', filter: 'id=eq.' + BOARD_ID },
+        payload => {
+          const incoming = payload.new && payload.new.data;
+          if (!incoming || incoming.by === CLIENT_ID) return;
+          const busy = drag || (document.activeElement && document.activeElement.classList.contains('wl-edit'));
+          if (busy) { pending = incoming; return; }
+          applySaved(incoming); cache(); render();
+          flash('Someone else just changed the board.');
+        })
+      .subscribe();
+  }
+
+  function applyPending() {
+    if (!pending) return;
+    applySaved(pending); pending = null; cache(); render();
+    flash('Caught up with the team.');
+  }
+
+  /* ---------- the line ---------- */
+  const stopEls = {};
+  DAYS.forEach(day => {
+    const btn = document.createElement('button');
+    btn.className = 'wl-stop' + (day.id === todayId ? ' is-today' : '') + (day.weekend ? ' is-weekend' : '');
+    btn.type = 'button';
+    btn.dataset.day = day.id;
+    btn.setAttribute('role', 'tab');
+    btn.innerHTML =
+      '<span class="wl-dot-wrap">' +
+        '<span class="wl-halo"></span>' +
+        '<svg class="wl-ring" viewBox="0 0 48 48" aria-hidden="true">' +
+          '<circle class="bg" cx="24" cy="24" r="22"/>' +
+          '<circle class="fg" cx="24" cy="24" r="22"/>' +
+        '</svg>' +
+        '<span class="wl-dot" aria-hidden="true">' + day.initial + '</span>' +
+      '</span>' +
+      '<span class="wl-stop-name">' + day.short + '</span>' +
+      '<span class="wl-tag-slot">' + (day.id === todayId ? '<span class="wl-today-tag">Today</span>' : '') + '</span>';
+    btn.addEventListener('click', () => { if (selected !== day.id) { selected = day.id; render(true); } });
+    btn.addEventListener('keydown', e => {
+      const i = DAYS.findIndex(d => d.id === day.id);
+      let next = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = DAYS[(i + 1) % DAYS.length];
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = DAYS[(i + DAYS.length - 1) % DAYS.length];
+      if (next) { e.preventDefault(); selected = next.id; render(true); stopEls[next.id].focus(); }
+    });
+    el.line.appendChild(btn);
+    stopEls[day.id] = btn;
+  });
+
+  /* ---------- team ---------- */
+  function addMember(name) {
+    const clean = (name || '').trim();
+    if (!clean) return null;
+    const existing = board.team.find(m => m.name.toLowerCase() === clean.toLowerCase());
+    if (existing) return existing;
+    const m = { id: uid('m'), name: clean, color: COLORS[board.team.length % COLORS.length] };
+    board.team.push(m);
+    save();
+    return m;
+  }
+  function removeMember(id) {
+    board.team = board.team.filter(m => m.id !== id);
+    DAYS.forEach(d => board.days[d.id].forEach(t => { if (t.assignee === id) t.assignee = null; }));
+    Object.keys(board.cover).forEach(k => { if (board.cover[k] === id) board.cover[k] = null; });
+    if (filterId === id) filterId = null;
+    if (!board.team.length) teamEditing = false;
+    save(); render();
+  }
+
+  el.addMember.addEventListener('click', () => { el.memberInput.hidden = false; el.memberInput.focus(); });
+  el.memberInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const m = addMember(el.memberInput.value);
+      el.memberInput.value = ''; render();
+      if (m) flash(m.name + ' joined the week.');
+      el.memberInput.focus();
+    }
+    if (e.key === 'Escape') { el.memberInput.value = ''; el.memberInput.hidden = true; }
+  });
+  el.memberInput.addEventListener('blur', () => {
+    if (el.memberInput.value.trim()) { addMember(el.memberInput.value); render(); }
+    el.memberInput.value = ''; el.memberInput.hidden = true;
+  });
+  el.editTeam.addEventListener('click', () => { teamEditing = !teamEditing; render(); });
+  el.coverBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    if (openPop && openPop.parentElement === el.cover) { closePop(); return; }
+    openCover();
+  });
+  el.clearFilter.addEventListener('click', () => { filterId = null; render(true); });
+
+  /* ---------- tasks ---------- */
+  function visible(dayId) {
+    const list = board.days[dayId];
+    return filterId ? list.filter(t => t.assignee === filterId) : list;
+  }
+  function findTask(id) { return board.days[selected].find(t => t.id === id); }
+
+  function addTask() {
+    const text = el.input.value.trim();
+    if (!text) { el.input.focus(); return; }
+    const onCover = dayOf(selected).weekend ? (board.cover[selected] || null) : null;
+    const t = { id: uid('t'), text, done: false, assignee: filterId || onCover };
+    board.days[selected].push(t);
+    freshIds.add(t.id);
+    el.input.value = '';
+    save(); render();
+    el.input.focus();
+  }
+
+  function moveTaskToDay(taskId, fromDay, toDay) {
+    const i = board.days[fromDay].findIndex(t => t.id === taskId);
+    if (i < 0 || fromDay === toDay) return false;
+    const [t] = board.days[fromDay].splice(i, 1);
+    board.days[toDay].push(t);
+    save();
+    const stop = stopEls[toDay];
+    stop.classList.add('is-landed');
+    setTimeout(() => stop.classList.remove('is-landed'), 520);
+    flash('Moved to ' + dayOf(toDay).name + '.');
+    return true;
+  }
+
+  /* reorder using the visible order, leaving filtered-out items in place */
+  function reorderVisible(newVisibleIds) {
+    const list = board.days[selected];
+    const byId = Object.fromEntries(list.map(t => [t.id, t]));
+    const queue = newVisibleIds.map(id => byId[id]).filter(Boolean);
+    let q = 0;
+    board.days[selected] = list.map(t => (!filterId || t.assignee === filterId) ? queue[q++] : t);
+    save();
+  }
+
+  el.add.addEventListener('click', addTask);
+  el.input.addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+  el.clear.addEventListener('click', () => {
+    board.days[selected] = board.days[selected].filter(t => !(t.done && (!filterId || t.assignee === filterId)));
+    save(); render();
+  });
+
+  /* ---------- assignee popover ---------- */
+  let openPop = null;
+  function closePop() { if (openPop) { openPop.remove(); openPop = null; } }
+  document.addEventListener('click', e => {
+    if (openPop && !openPop.contains(e.target) && !e.target.closest('.wl-assign')) closePop();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
+
+  function buildMenu(opts) {
+    const pop = document.createElement('div');
+    pop.className = 'wl-pop' + (opts.className ? ' ' + opts.className : '');
+    pop.setAttribute('role', 'menu');
+
+    const title = document.createElement('p');
+    title.className = 'wl-pop-title';
+    title.textContent = opts.title;
+    pop.appendChild(title);
+
+    board.team.forEach(m => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'wl-pop-item' + (opts.currentId === m.id ? ' is-current' : '');
+      b.appendChild(avatar(m, true));
+      b.appendChild(document.createTextNode(m.name));
+      b.addEventListener('click', () => opts.onPick(m));
+      pop.appendChild(b);
+    });
+
+    if (opts.currentId) {
+      const none = document.createElement('button');
+      none.type = 'button';
+      none.className = 'wl-pop-item wl-pop-none';
+      const blank = document.createElement('span');
+      blank.className = 'wl-avatar sm';
+      blank.textContent = '\u2013';
+      none.appendChild(blank);
+      none.appendChild(document.createTextNode(opts.noneLabel || 'No one'));
+      none.addEventListener('click', () => opts.onPick(null));
+      pop.appendChild(none);
+    }
+
+    const addRow = document.createElement('div');
+    addRow.className = 'wl-pop-add';
+    const input = document.createElement('input');
+    input.type = 'text'; input.maxLength = 30;
+    input.placeholder = board.team.length ? 'Add a teammate' : 'First teammate\u2019s name';
+    input.setAttribute('aria-label', 'Add a teammate');
+    const go = document.createElement('button');
+    go.type = 'button'; go.textContent = 'Add';
+    const commit = () => { const m = addMember(input.value); if (m) opts.onPick(m); };
+    go.addEventListener('click', commit);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') commit(); });
+    addRow.append(input, go);
+    pop.appendChild(addRow);
+    return pop;
+  }
+
+  function openMenu(anchor, opts) {
+    closePop();
+    const pop = buildMenu(opts);
+    anchor.appendChild(pop);
+    openPop = pop;
+    (board.team.length ? pop.querySelector('.wl-pop-item') : pop.querySelector('input')).focus();
+  }
+
+  function openAssign(task, li) {
+    openMenu(li, {
+      title: 'Assign to',
+      currentId: task.assignee,
+      onPick: m => {
+        const takes = m && task.assignee !== m.id;
+        task.assignee = takes ? m.id : null;
+        save(); closePop(); render();
+        if (takes) flash(m.name + ' is on it.');
+      }
+    });
+  }
+
+  function openCover() {
+    const day = dayOf(selected);
+    openMenu(el.cover, {
+      title: 'On cover for ' + day.name,
+      currentId: board.cover[selected] || null,
+      className: 'is-cover',
+      noneLabel: 'Nobody yet',
+      onPick: m => {
+        board.cover[selected] = m ? m.id : null;
+        save(); closePop(); render();
+        if (m) flash(m.name + ' has ' + day.name + '.');
+      }
+    });
+  }
+
+  function claim(task) {
+    const who = member(board.cover[selected]);
+    if (!who) return false;
+    task.assignee = who.id;
+    save(); render();
+    flash(who.name + ' picked that up.');
+    return true;
+  }
+
+  /* ---------- standing weekend jobs ---------- */
+  const SEED = [
+    { day: 'sat', text: 'Create Funeral AD Accounts and Mailboxes' },
+    { day: 'sun', text: 'Create Funeral AD Accounts and Mailboxes' }
+  ];
+  function seed() {
+    if (board.seeded) return;
+    board.seeded = true;
+    SEED.forEach(x => {
+      const already = board.days[x.day].some(t => t.text.toLowerCase() === x.text.toLowerCase());
+      if (!already) board.days[x.day].push({ id: uid('t'), text: x.text, done: false, assignee: board.cover[x.day] || null });
+    });
+    save();
+  }
+
+  /* ---------- drag to move ---------- */
+  let drag = null;
+
+  function startDrag(task, li, ev) {
+    closePop();
+    drag = { task, li, ghost: null, overDay: null, placeholder: null };
+    el.root.classList.add('is-dragging-any');
+    li.classList.add('is-dragging');
+
+    const ghost = document.createElement('div');
+    ghost.className = 'wl-ghost-card';
+    ghost.textContent = task.text;
+    document.body.appendChild(ghost);
+    drag.ghost = ghost;
+
+    const ph = document.createElement('li');
+    ph.className = 'wl-placeholder';
+    li.after(ph);
+    drag.placeholder = ph;
+
+    moveGhost(ev);
+  }
+
+  function moveGhost(ev) {
+    if (!drag || !drag.ghost) return;
+    drag.ghost.style.left = (ev.clientX + 14) + 'px';
+    drag.ghost.style.top = (ev.clientY - 16) + 'px';
+  }
+
+  function onDragMove(ev) {
+    if (!drag) return;
+    ev.preventDefault();
+    moveGhost(ev);
+
+    const under = document.elementFromPoint(ev.clientX, ev.clientY);
+    const stop = under && under.closest ? under.closest('.wl-stop') : null;
+
+    Object.values(stopEls).forEach(s => s.classList.remove('is-drop'));
+    drag.overDay = null;
+
+    if (stop && stop.dataset.day !== selected) {
+      stop.classList.add('is-drop');
+      drag.overDay = stop.dataset.day;
+      if (drag.placeholder) drag.placeholder.style.display = 'none';
+      return;
+    }
+    if (drag.placeholder) drag.placeholder.style.display = '';
+
+    const rows = [...el.tasks.querySelectorAll('.wl-task')].filter(r => r !== drag.li);
+    let target = null;
+    for (const r of rows) {
+      const box = r.getBoundingClientRect();
+      if (ev.clientY < box.top + box.height / 2) { target = r; break; }
+    }
+    if (target) el.tasks.insertBefore(drag.placeholder, target);
+    else el.tasks.appendChild(drag.placeholder);
+  }
+
+  function endDrag() {
+    if (!drag) return;
+    const { task, li, ghost, placeholder, overDay } = drag;
+    if (ghost) ghost.remove();
+    Object.values(stopEls).forEach(s => s.classList.remove('is-drop'));
+    el.root.classList.remove('is-dragging-any');
+    li.classList.remove('is-dragging');
+
+    if (overDay) {
+      if (placeholder) placeholder.remove();
+      moveTaskToDay(task.id, selected, overDay);
+      drag = null;
+      render();
+      applyPending();
+      return;
+    }
+
+    if (placeholder) {
+      placeholder.replaceWith(li);
+      const ids = [...el.tasks.querySelectorAll('.wl-task')].map(r => r.dataset.id);
+      reorderVisible(ids);
+    }
+    drag = null;
+    render();
+    applyPending();
+  }
+
+  /* ---------- render ---------- */
+  function renderTeam() {
+    el.chips.innerHTML = '';
+    board.team.forEach(m => {
+      let assigned = 0, openCount = 0;
+      DAYS.forEach(d => board.days[d.id].forEach(t => {
+        if (t.assignee === m.id) { assigned++; if (!t.done) openCount++; }
+      }));
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'wl-chip' + (filterId === m.id ? ' is-filtering' : '');
+      chip.setAttribute('aria-pressed', filterId === m.id ? 'true' : 'false');
+      chip.setAttribute('aria-label', 'Show only ' + m.name + "'s tasks");
+      chip.appendChild(avatar(m));
+      chip.appendChild(document.createTextNode(m.name));
+      const c = document.createElement('span');
+      c.className = 'wl-chip-count';
+      c.textContent = assigned ? openCount + ' open' : 'none yet';
+      chip.appendChild(c);
+      chip.addEventListener('click', () => { filterId = filterId === m.id ? null : m.id; render(true); });
+
+      if (teamEditing) {
+        const drop = document.createElement('span');
+        drop.className = 'wl-chip-drop';
+        drop.setAttribute('role', 'button');
+        drop.tabIndex = 0;
+        drop.innerHTML = '&times;';
+        drop.title = 'Remove ' + m.name;
+        const doRemove = e => { e.stopPropagation(); removeMember(m.id); };
+        drop.addEventListener('click', doRemove);
+        drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') doRemove(e); });
+        chip.appendChild(drop);
+      }
+      el.chips.appendChild(chip);
+    });
+
+    el.editTeam.hidden = board.team.length === 0;
+    el.editTeam.textContent = teamEditing ? 'Done' : 'Edit';
+    el.filterNote.hidden = !filterId;
+    if (filterId) {
+      const m = member(filterId);
+      el.filterText.textContent = m ? 'Showing only what ' + m.name + ' is on.' : '';
+    }
+  }
+
+  function render(switching) {
+    closePop();
+    renderTeam();
+
+    const day = dayOf(selected);
+    const todayIndex = todayId ? DAYS.findIndex(d => d.id === todayId) : -1;
+
+    DAYS.forEach((d, i) => {
+      const list = visible(d.id);
+      const done = list.filter(t => t.done).length;
+      const btn = stopEls[d.id];
+      btn.classList.toggle('is-selected', d.id === selected);
+      btn.classList.toggle('is-passed', todayIndex > -1 && i <= todayIndex);
+      btn.classList.toggle('is-clear', list.length > 0 && done === list.length);
+      btn.setAttribute('aria-selected', d.id === selected ? 'true' : 'false');
+      btn.setAttribute('aria-label', d.name + ' \u2014 ' + (list.length ? done + ' of ' + list.length + ' done' : 'nothing to show'));
+      const ratio = list.length ? done / list.length : 0;
+      btn.querySelector('.wl-ring .fg').style.strokeDashoffset = RING - RING * ratio;
+    });
+
+    el.fill.style.setProperty('--fill', todayIndex > -1 ? (todayIndex / (DAYS.length - 1)) * 100 + '%' : '0%');
+
+    el.title.textContent = day.name;
+    el.input.placeholder = filterId && member(filterId)
+      ? 'Add something for ' + member(filterId).name + ' on ' + day.name
+      : 'Add something for ' + day.name;
+
+    const isWeekend = !!day.weekend;
+    el.cover.hidden = !isWeekend;
+    if (isWeekend) {
+      const who = member(board.cover[selected]);
+      el.coverBtn.innerHTML = '';
+      if (who) {
+        el.coverBtn.appendChild(avatar(who, true));
+        el.coverBtn.appendChild(document.createTextNode(who.name));
+        el.coverBtn.setAttribute('aria-label', who.name + ' is on cover for ' + day.name + '. Change it.');
+      } else {
+        const blank = document.createElement('span');
+        blank.className = 'wl-avatar sm blank';
+        blank.textContent = '?';
+        el.coverBtn.appendChild(blank);
+        el.coverBtn.appendChild(document.createTextNode('Nobody yet'));
+        el.coverBtn.setAttribute('aria-label', 'Choose who is on cover for ' + day.name);
+      }
+      el.coverHint.textContent = who
+        ? 'New ' + day.name + ' tasks go to ' + who.name + ' unless you say otherwise.'
+        : 'Pick someone and weekend tasks land with them by default.';
+    }
+
+    const list = visible(selected);
+    const done = list.filter(t => t.done).length;
+    el.count.textContent = list.length ? done + ' / ' + list.length + ' done' : 'Empty';
+    el.bar.firstElementChild.style.width = (list.length ? (done / list.length) * 100 : 0) + '%';
+    el.bar.classList.toggle('is-full', list.length > 0 && done === list.length);
+    el.clear.hidden = done === 0;
+    el.empty.hidden = list.length > 0;
+    el.empty.textContent = filterId && member(filterId)
+      ? 'Nothing on ' + day.name + ' for ' + member(filterId).name + ' yet.'
+      : 'Nothing on this day yet. Add the first thing above.';
+
+    el.tasks.innerHTML = '';
+    if (switching) {
+      el.tasks.classList.remove('is-switching');
+      void el.tasks.offsetWidth;
+      el.tasks.classList.add('is-switching');
+    }
+
+    list.forEach(task => {
+      const li = document.createElement('li');
+      li.className = 'wl-task' + (task.done ? ' done' : '') + (freshIds.has(task.id) ? ' is-new' : '');
+      li.dataset.id = task.id;
+      freshIds.delete(task.id);
+
+      const grip = document.createElement('button');
+      grip.className = 'wl-grip';
+      grip.type = 'button';
+      grip.setAttribute('aria-label', 'Move: ' + task.text + '. Drag onto a day, or use left and right arrow keys.');
+      grip.title = 'Drag to another day, or use arrow keys';
+      grip.innerHTML = '<svg viewBox="0 0 16 20" fill="currentColor"><circle cx="5" cy="4" r="1.6"/><circle cx="11" cy="4" r="1.6"/><circle cx="5" cy="10" r="1.6"/><circle cx="11" cy="10" r="1.6"/><circle cx="5" cy="16" r="1.6"/><circle cx="11" cy="16" r="1.6"/></svg>';
+      grip.addEventListener('pointerdown', ev => {
+        if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+        ev.preventDefault();
+        const startY = ev.clientY, startX = ev.clientX;
+        const id = ev.pointerId;
+        let armed = false;
+        const move = e => {
+          if (e.pointerId !== id) return;
+          if (!armed && Math.hypot(e.clientX - startX, e.clientY - startY) > 5) {
+            armed = true;
+            startDrag(task, li, e);
+          }
+          if (armed) onDragMove(e);
+        };
+        const up = e => {
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', up);
+          window.removeEventListener('pointercancel', up);
+          if (armed) endDrag();
+        };
+        window.addEventListener('pointermove', move, { passive: false });
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
+      });
+      grip.addEventListener('keydown', e => {
+        const i = DAYS.findIndex(d => d.id === selected);
+        let to = null;
+        if (e.key === 'ArrowRight' && i < DAYS.length - 1) to = DAYS[i + 1].id;
+        if (e.key === 'ArrowLeft' && i > 0) to = DAYS[i - 1].id;
+        if (!to) return;
+        e.preventDefault();
+        moveTaskToDay(task.id, selected, to);
+        render();
+      });
+
+      const check = document.createElement('button');
+      check.className = 'wl-check';
+      check.type = 'button';
+      check.setAttribute('aria-pressed', task.done ? 'true' : 'false');
+      check.setAttribute('aria-label', (task.done ? 'Mark unfinished: ' : 'Mark finished: ') + task.text);
+      check.innerHTML = '<svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6.4l3 3 6-7"/></svg>';
+      check.addEventListener('click', () => {
+        const t = findTask(task.id);
+        if (!t) return;
+        t.done = !t.done;
+        save();
+        li.classList.toggle('done', t.done);
+        check.setAttribute('aria-pressed', t.done ? 'true' : 'false');
+        render();
+      });
+
+      const text = document.createElement('span');
+      text.className = 'wl-text';
+      text.textContent = task.text;
+      text.title = 'Double-click to edit';
+      text.addEventListener('dblclick', () => {
+        const input = document.createElement('input');
+        input.className = 'wl-edit';
+        input.value = task.text;
+        input.setAttribute('aria-label', 'Edit task');
+        li.replaceChild(input, text);
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+        const commit = () => {
+          const t = findTask(task.id);
+          const clean = input.value.trim();
+          if (t && clean) t.text = clean;
+          save(); render(); applyPending();
+        };
+        input.addEventListener('keydown', e => {
+          if (e.key === 'Enter') commit();
+          if (e.key === 'Escape') render();
+        });
+        input.addEventListener('blur', commit);
+      });
+
+      if (isWeekend && !task.assignee) {
+        const grab = document.createElement('button');
+        grab.className = 'wl-grab';
+        grab.type = 'button';
+        grab.textContent = 'Pick up';
+        grab.setAttribute('aria-label', 'Pick up: ' + task.text);
+        grab.title = member(board.cover[selected])
+          ? 'Give this to ' + member(board.cover[selected]).name
+          : 'Choose who takes this';
+        grab.addEventListener('click', e => {
+          e.stopPropagation();
+          const t = findTask(task.id);
+          if (!t) return;
+          if (!claim(t)) openAssign(t, li);
+        });
+        li.appendChild(grab);
+      }
+
+      const assign = document.createElement('button');
+      assign.className = 'wl-assign';
+      assign.type = 'button';
+      const who = member(task.assignee);
+      if (who) {
+        assign.appendChild(avatar(who, true));
+        assign.setAttribute('aria-label', 'Assigned to ' + who.name + '. Change who owns this.');
+        assign.title = who.name;
+      } else {
+        const ghost = document.createElement('span');
+        ghost.className = 'wl-assign-empty';
+        ghost.innerHTML = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6" cy="3.6" r="2.4"/><path d="M1.6 11c.5-2.3 2.3-3.5 4.4-3.5S10 8.7 10.4 11"/></svg>';
+        assign.appendChild(ghost);
+        assign.setAttribute('aria-label', 'Assign this to someone');
+        assign.title = 'Assign to someone';
+      }
+      assign.addEventListener('click', e => {
+        e.stopPropagation();
+        const t = findTask(task.id);
+        if (!t) return;
+        if (openPop && openPop.parentElement === li) { closePop(); return; }
+        openAssign(t, li);
+      });
+
+      const del = document.createElement('button');
+      del.className = 'wl-remove';
+      del.type = 'button';
+      del.innerHTML = '&times;';
+      del.setAttribute('aria-label', 'Remove: ' + task.text);
+      del.addEventListener('click', () => {
+        li.classList.add('is-leaving');
+        setTimeout(() => {
+          board.days[selected] = board.days[selected].filter(t => t.id !== task.id);
+          save(); render();
+        }, 190);
+      });
+
+      const grab = li.querySelector('.wl-grab');
+      li.append(grip, check, text);
+      if (grab) li.append(grab);
+      li.append(assign, del);
+      el.tasks.appendChild(li);
+    });
+  }
+
+  load().then(() => { seed(); render(true); });
+})();
+</script>
